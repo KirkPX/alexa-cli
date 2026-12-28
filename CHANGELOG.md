@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Update the library that keeps your sign-in in the system keychain.
+
 ## 0.3.0
 
 - When Amazon refuses a device control, show Amazon's reason, such as `ENDPOINT_UNREACHABLE`.
