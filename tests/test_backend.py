@@ -365,6 +365,25 @@ class SmartHomeTests(unittest.IsolatedAsyncioTestCase):
                          "legacyIdentifiers": {"chrsIdentifier": {"entityId": "entity-a"}},
                          "friendlyNameObject": {"value": {"text": "Old Name"}}}
 
+    async def test_device_control_refusal_reports_amazons_reason(self):
+        from aioamazondevices.exceptions import CannotSetFeature
+        self.home.api = SimpleNamespace(_http_wrapper=SimpleNamespace(), _feature_handler=SimpleNamespace(
+            set_feature=AsyncMock(side_effect=CannotSetFeature(
+                "Cannot set power[].turnOn on x: ENDPOINT_UNREACHABLE: AckFailedOnAction"))))
+        self.home.csrf_token = AsyncMock(return_value="token")
+        self.home.root = bridge.URL("https://alexa.example")
+        with self.assertRaisesRegex(bridge.Problem, "ENDPOINT_UNREACHABLE: AckFailedOnAction"):
+            await self.home.apply_endpoint_operation("x", {"name": "power"}, {"name": "turnOn"})
+
+    async def test_device_control_hides_a_malformed_amazon_reply(self):
+        from aioamazondevices.exceptions import CannotSetFeature
+        self.home.api = SimpleNamespace(_http_wrapper=SimpleNamespace(), _feature_handler=SimpleNamespace(
+            set_feature=AsyncMock(side_effect=CannotSetFeature("Malformed response received setting x: {}"))))
+        self.home.csrf_token = AsyncMock(return_value="token")
+        self.home.root = bridge.URL("https://alexa.example")
+        with self.assertRaisesRegex(bridge.Problem, r"device control\.$"):
+            await self.home.apply_endpoint_operation("x", {"name": "power"}, {"name": "turnOn"})
+
     async def test_discovery_only_sends_the_guarded_scan_request(self):
         self.home.request = AsyncMock()
         self.assertEqual(await self.home.discover(), {"started": True})
