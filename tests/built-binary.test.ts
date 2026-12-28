@@ -211,6 +211,45 @@ syncBuiltinESMExports();
     expect(code).toBe(1);
     expect(JSON.parse(stderr).message).toContain("Read-only mode");
   });
+
+  it("allows logout even when read-only mode is on", async () => {
+    const preload = path.join(tempDir(), "fake-logout.mjs");
+    writeFileSync(preload, `import childProcess from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+import { EventEmitter } from "node:events";
+import { PassThrough } from "node:stream";
+childProcess.spawn = () => {
+  const output = new EventEmitter();
+  output.stdout = new PassThrough();
+  output.stdin = new PassThrough();
+  output.stdin.on("finish", () => { output.stdout.end(); output.emit("close", 0); });
+  output.kill = () => {};
+  setImmediate(() => output.stdout.write('{"ready":true}\\n'));
+  return output;
+};
+syncBuiltinESMExports();
+`);
+    const res = await run(["logout", "--read-only", "--json"], {
+      nodeArgs: ["--import", pathToFileURL(preload).href],
+    });
+    expect(res.code).toBe(0);
+    expect(JSON.parse(res.stdout)).toMatchObject({ cleared: false, account: "default" });
+  });
+
+  it.each([
+    ["events", "--seconds", "abc"],
+    ["echo", "queue", "Kitchen", "--limit", "abc"],
+    ["history", "--days", "abc"],
+    ["history", "--limit", "0"],
+  ])("rejects invalid number option on %s %s %s before running the backend", async (...args: string[]) => {
+    const res = await run([...args, "--json"]);
+    expect(res.code).toBe(1);
+    expect(res.stdout).toBe("");
+    expect(JSON.parse(res.stderr)).toMatchObject({
+      error: true,
+      message: expect.stringMatching(/option .* invalid|Expected /i),
+    });
+  });
 });
 
 describe("settings file", () => {

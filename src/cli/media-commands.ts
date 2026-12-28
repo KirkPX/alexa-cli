@@ -1,5 +1,6 @@
 import { Command, Option } from "commander";
 import type { Actions } from "./echo-commands.js";
+import { parseId } from "./parse.js";
 
 export function registerMediaCommands(program: Command, { read, write, guarded, name }: Actions) {
   const audio = program.command("speaker-group").description("Manage Alexa multiroom music groups");
@@ -36,9 +37,9 @@ export function registerMediaCommands(program: Command, { read, write, guarded, 
   guarded(music.command("audible <device> <book>").description("Play an Audible book (destructive)"))
     .action((device: string, book: string, opts) => write("audible-play", [device, name(book)], "Play the selected Audible book", opts));
   program.command("history").description("Read Alexa voice history for this account")
-    .option("--days <days>", "Number of days to read", "1")
-    .option("--limit <count>", "Maximum number of records", "20")
-    .action((opts) => read("voice-history", opts.days, opts.limit));
+    .option("--days <days>", "Number of days to read", parseId, 1)
+    .option("--limit <count>", "Maximum number of records", parseId, 20)
+    .action((opts) => read("voice-history", String(opts.days), String(opts.limit)));
 
   const skill = program.command("skill").description("List and launch Alexa skills");
   skill.command("list").description("List Alexa skills").action(() => read("media-read", "skills"));
