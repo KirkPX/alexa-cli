@@ -13,7 +13,8 @@ Run the Python bridge tests after `npm run build`. The session reuse tests run s
 uv run --python 3.14 --with aioamazondevices==18.2.0 --with filelock==3.20.3 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-CI runs these on macOS, Windows and Linux. A change merges only when all of them pass.
+CI runs these on Windows and Linux for every change, and on macOS every week. A maintainer runs
+them on a Mac before merging. A change merges only when all of them pass.
 
 ## Rules for commands
 
