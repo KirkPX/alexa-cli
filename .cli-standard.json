@@ -1,0 +1,5 @@
+{
+  "exceptions": {
+    "AUTH-LOGIN": "Alexa uses Amazon's fixed HTTPS OAuth redirect. Login prints Amazon's sign-in address and reads the final address through a masked terminal prompt. The Python bridge keeps the verifier in memory and exchanges the one-time Amazon code using PKCE. No local server is started. Login --paste also accepts an existing session and validates it against Amazon before saving."
+  }
+}

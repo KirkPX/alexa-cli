@@ -1,0 +1,70 @@
+{
+  "name": "alexa-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Control Amazon Alexa from a terminal",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KirkPX/alexa-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KirkPX/alexa-cli/issues"
+  },
+  "homepage": "https://github.com/KirkPX/alexa-cli#readme",
+  "bin": {
+    "alexa": "./dist/index.js"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE",
+    "docs/coverage.md",
+    "examples/",
+    "backend/alexa.py",
+    "backend/alexa.py.lock",
+    "backend/smart_home.py",
+    "backend/echo_controls.py",
+    "backend/routines.py",
+    "backend/alerts.py",
+    "backend/audio_groups.py",
+    "backend/media_tools.py",
+    "backend/communications.py",
+    "backend/amazon_api.py",
+    "backend/events.py",
+    "backend/account_tools.py"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean",
+    "pretest": "npm run build",
+    "setup": "npm ci --engine-strict && npm link && node dist/index.js doctor --install",
+    "dev": "tsx src/index.ts",
+    "doctor": "node dist/index.js doctor",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node dist/index.js --help",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "@napi-rs/keyring": "^2.1.2",
+    "commander": "^15.1.0",
+    "picocolors": "^1.1.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1"
+  },
+  "license": "MIT",
+  "author": "KirkPX"
+}
