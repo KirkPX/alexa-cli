@@ -20,8 +20,22 @@ Unofficial: this project is not affiliated with Amazon. Automated tests run on m
 
 ## Install
 
-You need **Node.js 22.18, 24.11 or newer**, Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/)
+You need **Node.js 22.18, 24.11 or newer** and [uv](https://docs.astral.sh/uv/getting-started/installation/)
 on your PATH. `uv` finds or installs Python 3.13 or later and the Alexa library from the lock file.
+
+```bash
+npm install -g https://github.com/KirkPX/alexa-cli/releases/latest/download/alexa-cli.tgz
+```
+
+To update, run the same install line again. `alexa doctor` checks the install and prints the fix
+for anything wrong.
+
+On Windows, install Node with `winget install OpenJS.NodeJS.LTS`, install `uv`, then use a **new**
+PowerShell window, because an open window keeps the old PATH.
+
+### Install from source
+
+To read or change the code, clone it. This also needs Git (`winget install Git.Git` on Windows).
 
 ```bash
 cd ~
@@ -30,20 +44,7 @@ cd alexa-cli
 npm run setup
 ```
 
-`cd ~` puts the tool in your home folder. A PowerShell window can open in a system folder,
-where the clone would fail or be hard to find. To update later:
-
-```bash
-cd ~/alexa-cli
-git pull
-npm run setup
-```
-
-`npm run setup` installs, builds, links, and then tells you where you stand. If the
-`alexa` command is not reachable yet, it says so and prints the fix.
-
-On Windows, install Node and Git with `winget install OpenJS.NodeJS.LTS Git.Git`, install `uv`,
-and then use a **new** PowerShell window, because an open window keeps the old PATH.
+To update it, run `git pull` and `npm run setup` in that folder.
 
 ## Sign in
 
@@ -215,7 +216,7 @@ Commands that change Alexa:
 
 ```bash
 alexa doctor            # install, settings file, Amazon session, and devices
-npm run doctor          # the same check, when the command itself is not found
+npm run doctor          # from source: the same check, when the command is not found
 ```
 
 - **Amazon refuses a saved session**: run `alexa login` again.
@@ -232,7 +233,8 @@ alexa logout            # removes the saved session; run this first
 npm uninstall -g alexa-cli
 ```
 
-The settings file stays. `alexa config path` shows where it is, before you uninstall.
+If you installed from source, delete the `~/alexa-cli` folder too. The settings file stays.
+`alexa config path` shows where it is, before you uninstall.
 
 ## Develop
 
