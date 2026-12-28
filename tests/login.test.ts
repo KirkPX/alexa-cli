@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { authCommand } from "../src/cli/commands/auth.js";
 import { loginCommand } from "../src/cli/commands/login.js";
 import { fakeSession } from "./session-fixture.js";
 
@@ -29,4 +30,15 @@ it("rejects an invalid session without invoking a transport or echoing it", asyn
   const call = vi.fn();
   await expect(loginCommand({ paste: true }, call)).rejects.toThrow("The Amazon session is not valid.");
   expect(call).not.toHaveBeenCalled();
+});
+
+it("auth --status wins over --logout and does not emit a fake redacted apiKey", async () => {
+  const logs: string[] = [];
+  vi.spyOn(console, "log").mockImplementation((msg) => { logs.push(String(msg)); });
+  const call = vi.fn(async () => ({ account: "default", authenticated: true, credentialStore: "keyring" }));
+  await authCommand({ status: true, logout: true, json: true }, call);
+  expect(call).toHaveBeenCalledExactlyOnceWith("auth-status", [], { status: true, logout: true, json: true });
+  const payload = JSON.parse(logs[0]!);
+  expect(payload).toEqual({ account: "default", authenticated: true, credentialStore: "keyring" });
+  expect(payload).not.toHaveProperty("apiKey");
 });

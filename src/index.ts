@@ -1,9 +1,12 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { Command, InvalidArgumentError, Option } from "commander";
-import { parseCount } from "./cli/parse.js";
+import { parseCount, parseId } from "./cli/parse.js";
 import { registerEchoCommands } from "./cli/echo-commands.js";
 import { registerAlertCommands } from "./cli/alert-commands.js";
 import { registerMediaCommands } from "./cli/media-commands.js";
+
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
 
 // Exit cleanly when the reader closes the pipe early (`alexa doctor | head -1`).
 // Without this, the next write raises an uncaught EPIPE, and the CLI dies with a
@@ -37,7 +40,7 @@ program.configureOutput({
 program
   .name("alexa")
   .description("Control Amazon Alexa from a terminal")
-  .version("0.1.0")
+  .version(version)
   .option("--account <name>", "select an Amazon session by its local account name")
   .option("--json", "emit machine-readable JSON")
   .option("--read-only", "refuse any command that would change remote data")
@@ -143,8 +146,8 @@ program.command("devices").description("List smart-home devices and Alexa reacha
 program.command("status <device>").description("Show one smart-home device by name, MAC or Alexa ID")
   .action((device: string) => read("smart-status", device));
 program.command("events").description("Collect a short sample of Alexa events")
-  .option("--seconds <count>", "Listen for 1 to 30 seconds", "10")
-  .action((opts) => read("events", opts.seconds));
+  .option("--seconds <count>", "Listen for 1 to 30 seconds", parseId, 10)
+  .action((opts) => read("events", String(opts.seconds)));
 for (const state of ["on", "off"] as const) {
   guarded(program.command(`${state} <device>`).description(`Turn an Alexa device ${state} (destructive)`))
     .action((device: string, opts) => write("smart-power", [device, state === "on"], `Turn power ${state}`, opts));

@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
+- Run the Python tests on GitHub for every change.
+- Allow `alexa logout` when read-only mode is on, check `--status` first in `alexa auth`, and drop the dummy redacted `apiKey` field from `alexa auth --json`.
+- Validate numeric options (`--seconds`, `--limit`, `--days`) before calling the backend.
+- Add the test-isolation suite (`tests/isolation.test.ts`) and align the README and package description with the standard layout.
 - Check Alexa devices and groups from `doctor`. Compare brand reports by MAC address and run guarded discovery or stale duplicate removal.
 - List and edit group membership and rename smart-home devices from the terminal.
 

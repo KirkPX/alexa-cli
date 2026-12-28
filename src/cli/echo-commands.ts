@@ -1,4 +1,5 @@
 import { Command, Option } from "commander";
+import { parseId } from "./parse.js";
 
 export type Actions = {
   read(op: string, ...args: string[]): Promise<void>;
@@ -32,8 +33,8 @@ export function registerEchoCommands(program: Command, { read, write, guarded, n
       .action((device: string) => read("echo-read", device, action));
   }
   echo.command("queue <device>").description("Show the current Echo player queue")
-    .option("--limit <count>", "Maximum queue entries", "50")
-    .action((device: string, opts) => read("echo-read", device, "queue", opts.limit));
+    .option("--limit <count>", "Maximum queue entries", parseId, 50)
+    .action((device: string, opts) => read("echo-read", device, "queue", String(opts.limit)));
   echo.command("get <device> <setting>").description(`Read one Echo setting. Choose from ${settings.join(", ")}`)
     .action((device: string, setting: string) => read("echo-read", device, "setting", setting));
 
