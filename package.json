@@ -1,6 +1,6 @@
 {
   "name": "alexa-cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Control Amazon Alexa devices, routines, lists, groups and announcements from the terminal",
   "type": "module",
