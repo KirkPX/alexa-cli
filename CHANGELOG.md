@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- When Amazon refuses a device control, show Amazon's reason, such as `ENDPOINT_UNREACHABLE`.
+- Show each smart-home device's Alexa type (`category`, such as `LIGHT` or `SMARTPLUG`) in `devices` and `status`. Routine actions need it.
+
 ## 0.2.1
 
 - Install and update with one line, with no Git and no build. See the README.

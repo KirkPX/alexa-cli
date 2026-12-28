@@ -361,8 +361,10 @@ class SmartHome:
             else:
                 await self.api._feature_handler.set_feature(endpoint, feature["name"], operation["name"],
                                                             command_payload=payload, instance=feature.get("instance"))
-        except CannotSetFeature:
-            raise Problem("Amazon rejected the requested device control.") from None
+        except CannotSetFeature as error:
+            reason = str(error).split(": ", 1)[1] if ": " in str(error) else ""
+            raise Problem("Amazon rejected the requested device control"
+                          + (f": {reason}" if reason and "Malformed" not in str(error) else ".")) from None
 
     async def set_power(self, query, on):
         devices = await self.devices(with_reachability=False)
@@ -570,6 +572,7 @@ def device_row(entity, endpoint):
         "name": text_field(endpoint, "friendlyNameObject") or entity.get("displayName") or "(unnamed device)",
         "mac": mac_from_entity(entity),
         "model": model,
+        "category": device_category(endpoint),
         "hardwareKey": hardware_key,
         "applianceId": (endpoint.get("legacyAppliance") or {}).get("applianceId"),
         "linkedAppliance": bool(entity),
@@ -580,6 +583,7 @@ def device_row(entity, endpoint):
 
 def public_device(row):
     result = {key: row[key] for key in ("id", "name", "cloud", "availability", "model", "groups")}
+    result["category"] = row.get("category")
     result.update(mac=row["mac"] or None, local="unknown", address=None, network=None, lastSeen=None)
     if "power" in row:
         result["power"] = row["power"]

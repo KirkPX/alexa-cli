@@ -7,6 +7,7 @@ const alexaDevice = z.object({
   name: z.string().min(1),
   mac: z.string().regex(/^(?:[0-9a-f]{2}(?::[0-9a-f]{2}){5})?$/),
   model: z.string().nullish(),
+  category: z.string().nullish(),
   cloud,
   availability: z.enum(["AVAILABLE", "UNAVAILABLE", "UNKNOWN"]),
   groups: z.array(z.string()),
